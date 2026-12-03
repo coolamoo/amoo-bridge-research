@@ -1,0 +1,39 @@
+{
+  "_readme": "vscreen 细粒度授权。default 拒绝，按 App + 动作授权。动作：launch/dump/shot/back/tap/type。human_only=true 表示该 App 只许看一眼（dump/shot/back），任何 tap/type 都要交还用户。",
+  "default": {
+    "launch": false,
+    "dump": true,
+    "shot": true,
+    "back": true,
+    "tap": false,
+    "type": false
+  },
+  "apps": {
+    "com.android.browser": {"note": "系统浏览器，日常办公用", "launch": true, "tap": true, "type": true},
+    "com.quark.browser": {"note": "夸克", "launch": true, "tap": true, "type": true},
+    "com.autonavi.minimap": {"note": "高德，达人答题", "launch": true, "tap": true, "type": true},
+    "com.autonavi.minimap.ucar": {"note": "高德打车", "launch": true, "tap": true, "type": true},
+    "com.termux": {"note": "Termux，只允许拉起和看", "launch": true, "tap": false, "type": false},
+    "com.kilos.agentvscreen": {"note": "副屏本体", "launch": true, "tap": true, "type": true},
+    "com.stepos.ailauncher": {"note": "助手会话页", "launch": true, "tap": true, "type": true},
+    "com.stepx.studio": {"note": "侧栏有用户与授权菜单，容易误点", "launch": true, "tap": false, "type": false},
+    "com.eg.android.AlipayGphone": {"note": "支付宝：只读，付款类一律人工", "launch": true, "tap": false, "type": false, "human_only": true},
+    "com.tencent.mm": {"note": "微信：只读", "launch": true, "tap": false, "type": false, "human_only": true},
+    "com.taobao.taobao": {"note": "淘宝：只读，下单到付款前停", "launch": true, "tap": false, "type": false, "human_only": true},
+    "com.jingdong.app.mall": {"note": "京东：只读", "launch": true, "tap": false, "type": false, "human_only": true},
+    "com.sankuai.meituan": {"note": "美团：只读", "launch": true, "tap": false, "type": false, "human_only": true},
+    "com.unionpay": {"note": "云闪付：只读", "launch": true, "tap": false, "type": false, "human_only": true}
+  },
+  "pay_keywords": [
+    "确认支付", "立即支付", "去支付", "支付", "付款", "立即付款", "确认付款",
+    "提交订单", "去结算", "立即购买", "确认购买", "加入购物车并结算",
+    "输入支付密码", "输入密码", "指纹支付", "面容支付", "免密支付", "开通免密",
+    "转账", "确认转账", "充值", "立即充值", "提现", "打赏",
+    "花呗", "分期", "先用后付", "确认收货并付款",
+    "Place order", "Pay now", "Confirm payment", "Checkout"
+  ],
+  "pay_hard_stop_keywords": [
+    "支付成功", "付款成功", "交易成功", "已付款"
+  ],
+  "_trade_rule": "交易类任务：浏览、比价、加购、填地址可以代做；出现 pay_keywords 任一按钮或标题，立即停止并 handoff out，由用户本人点最后一步。"
+}
