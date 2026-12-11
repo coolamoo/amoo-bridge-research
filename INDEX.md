@@ -22,7 +22,7 @@
 | 点下去没反应 / `NOT_VERIFIED` | `docs/03-pitfalls.md` 第 1 条 | 树坐标比真实触控点低约 570 px，点击坐标必须从截图量 |
 | 点完发现点到了聊天窗口 | `docs/03-pitfalls.md` 第 2 条 | 输出文字会把前台抢走；把动作打包、别在中间说话 |
 | OCR 全是乱码 | `docs/03-pitfalls.md` 第 3 条 | H5 / 游戏画布 OCR 无效，改走截图 + 视觉模型 |
-| 截图怎么拿回来 | `docs/04-screenshot-channel.md` | 桥 `shot` → 设备 `curl -T` 传 ntfy → 云侧 `curl` 下载 |
+| 截图怎么拿回来 | `docs/04-screenshot-channel.md`；实操细节见 `docs/06-shot-back-to-cloud.md` | 桥 `shot` → ntfy 上传 → 云侧 `curl -C -` 续传；字节数≠回执 size 或尾部非 `ff d9` 就是没下完 |
 | 高德答题怎么做 | `docs/02-amap-daily-tasks.md` | 我的 → 上滑×2 → 更多任务 → 去完成 → 点正向选项 → 退回任务中心看天数 |
 | 高德大富翁怎么进 | `docs/02-amap-daily-tasks.md` | 首页搜索框 (600,1263) 输「地图大富翁」→ 搜索 (880,384) |
 | 底部按钮被裁掉了 | `docs/03-pitfalls.md` 第 5 条 | 小窗会裁底部导航，先切全屏 |
@@ -80,6 +80,20 @@ policy.json                     14 个 App，default deny；支付宝/微信/淘
 付款词                          提交订单 / 去结算 / 确认支付 / 输入密码 / 免密 …
 ```
 
+### 截图回传（2026-12-11 实操跑通）
+
+```
+桥截图    写 {"op":"shot"} → /sdcard/StepBridge/out/shot_*.jpg
+上传      nohup curl -s -T "$F" -H 'Filename: shot.jpg' https://ntfy.mzte.de/<topic> &
+取URL     .../json?poll=1&since=all | grep -o 'https://ntfy.mzte.de/file/[^"]*' | tail -1
+下载      nohup curl -sL -C - --retry 3 -o /tmp/s.jpg "$u" &
+校验      字节数 == up.log 里的 attachment.size；tail -c 2 必须是 ff d9
+给视觉模型 先 cp 到 /root/.openclaw/workspace/tmp/（放 /tmp 报 path escapes allowed roots）
+```
+
+设备 exec **单次约 5 秒**（比 04 写的 10 秒更紧），等待一律进桥的 chain，传文件一律 nohup。
+手机端没有 PIL，唯一的 ffmpeg 是 playwright 精简版（无 image2/mjpeg demuxer），**别在端上缩图**。
+
 ### 判定信号
 
 | 想确认什么 | 看什么 |
@@ -130,6 +144,8 @@ policy.json                     14 个 App，default deny；支付宝/微信/淘
 | human_only | 只读名单里的 App（支付宝/微信/淘宝等），任何点击都要人 |
 | 付款闸 | `vgo.py act` 执行前的扫屏拦截，命中付款词直接停 |
 | last_pkg | 最后一次操作的包名，探活守护靠它在假死后重拉 |
+| 回执 size | up.log 里 ntfy 返回的附件真实字节数，下载后必须对上 |
+| ff d9 | JPEG 结束标记，尾部不是它就是没下完 |
 
 ---
 
@@ -143,6 +159,7 @@ policy.json                     14 个 App，default deny；支付宝/微信/淘
 | 11-26 | 确认坐标偏移约 570 px；打通 ntfy 截图回传通道；同日答题 35→36→37 |
 | 11-27 | 确认「正向选项任选其一即可」；答题 37→38；本仓库建立并公开 |
 | 12-03 | 拆解他人「贾维斯模式」分享包；落地 `policy.json` 授权门 + `vgo` 付款闸 + `vguard` 探活 + `vctl doctor`；引入 human_only 只读名单 |
+| 12-11 | 截图回传实操跑通：ntfy 通道 + 200KB 截断续传 + 5 秒调用限制 + playwright ffmpeg 不可用；确认币安交易页 dump 空树、属「必须截图 + 视觉」类 |
 
 ---
 
