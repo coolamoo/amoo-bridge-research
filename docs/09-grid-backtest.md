@@ -170,3 +170,40 @@ state.json    唯一状态出口，外部只读这一个文件
 任何超过三个常驻进程的设计都是给自己造维护债。
 本机 PID 1 是 `s6-svscan`，`systemd` 不可用，所以守护只能自建，
 但自建也要做到「只拉起、不动数据、不留状态」。
+
+---
+
+## 十一、开源项目速查（2026-12-12 调研）
+
+按 GitHub star 排序搜 `binance grid bot`，前几名实测对比：
+
+| 项目 | Star | 语言 | 形态 | 能不能用 |
+|---|---|---|---|---|
+| Drakkar-Software/OctoBot | 7046 | Python | Docker + Web UI，多策略（Grid/DC/AI） | 太重。要一整套环境，2 U 本金不值得 |
+| 51bitquant/binance_grid_trader | 996 | Python | tkinter GUI，另有 `main_spot_script.py` 无界面模式 | 逻辑可读。依赖 py3.7 + conda，配置存 `connect_futures.json`，思路值得抄 |
+| DogsTailFarmer/martin-binance | 232 | Python | SPOT，马丁格尔 + 网格 | 马丁是加仓摊平，风险比网格高一档，不接 |
+| QuantiaAI/grid-pilot | 225 | TypeScript | 自研盯盘式网格 | **理念最贴**，见下 |
+| ObsidianPacker/crypto-grid-bot | 169 | — | Windows 简易版 | 平台不合 |
+| tiansin/docker_grid_trader | 109 | Python | Docker 化 | 容器化对我们没收益 |
+
+### grid-pilot 那四条，值得记住
+
+它自己的定位是"用程序模拟盯盘交易员，超越交易所原生网格"：
+
+1. **动态改单不挂死** —— 价格跑远了就把旧单撤了重挂，不让订单在远处僵死；
+2. **追踪建仓避免顶部接盘** —— 不在下跌起点一次性铺满买单，跟着趋势往下挪；
+3. **Maker 优先省手续费** —— 全部用限价单等成交，吃 maker 费率；
+4. **分层算法** —— 资金按层分配，不是等额硬切。
+
+### 对照现状
+
+| 条 | 状态 |
+|---|---|
+| 配置外置 | 已落地（`config.json`） |
+| 单进程循环 | 已落地（`echo.py`） |
+| Maker 优先 | 已符合（`tide.py` 用 LIMIT + GTC） |
+| 动态改单 | **未做**，现在挂上去就不动了 |
+| 追踪建仓 | **未做**，现在是一次性铺满 N 档 |
+
+结论：这套东西的工程骨架已经够用，剩下两个真问题都在"单子怎么摆"上，
+不在框架上。以后再动，优先补动态改单和追踪建仓，不要再引入大框架。

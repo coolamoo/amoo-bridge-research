@@ -28,6 +28,7 @@
 | 底部按钮被裁掉了 | `docs/03-pitfalls.md` 第 5 条 | 小窗会裁底部导航，先切全屏 |
 | 该不该相信 `by=text` | `docs/03-pitfalls.md` 第 2、7 条 | 同名按钮多、可能匹配到聊天记录，能用坐标就用坐标 |
 | 云侧要访问被墙的 API | `docs/08-egress-and-binance-api.md` | v2rayNG 导出 → 云侧 Xray socks 10808；CF 出口 IP 每次都变，API Key 白名单必失效 |
+| 想参考现成的网格项目 | `docs/09-grid-backtest.md` 第十一节 | OctoBot 太重、grid-pilot 理念最贴；该抄的是动态改单 + 追踪建仓，不是框架 |
 | 想跑网格 / 算收益预期 | `docs/09-grid-backtest.md` | minNotional 1U 是硬门槛；盈亏看标的波动率不看方向；TRUMP 日均 1.6%，SOL 亏 |
 | 要在币安 App 里卖币 | `docs/07-binance-spot-sell.md` | K线页先上滑出面板；数量框 (400,950)、提交 (600,1550)，填完先 back 收键盘 |
 | 要在手机上点东西，但怕点到付款 | `docs/05-jarvis-mode-vs-our-bridge.md` | 走 `vgo.py act`，执行前自动扫付款词，命中即停并 handoff |
