@@ -1,0 +1,38 @@
+name: bn-ping
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ping binance
+        run: |
+          {
+            echo "run_at=$(date -u '+%F %T UTC')"
+            echo -n "time_status="
+            curl -s -m 20 -o /tmp/t.json -w '%{http_code}\n' https://api.binance.com/api/v3/time
+            echo -n "time_body="
+            cat /tmp/t.json 2>/dev/null
+            echo
+            echo -n "exchangeInfo_status="
+            curl -s -m 20 -o /tmp/e.json -w '%{http_code}\n' "https://api.binance.com/api/v3/exchangeInfo?symbol=TRUMPUSDT"
+            echo -n "exchangeInfo_body="
+            head -c 300 /tmp/e.json 2>/dev/null
+            echo
+          } > bn_status.txt
+          cat bn_status.txt
+
+      - name: commit result
+        run: |
+          git config user.name amoo-bot
+          git config user.email bot@local
+          git add bn_status.txt
+          git commit -m "bn ping $(date -u +%s)" || echo "no change"
+          git push
