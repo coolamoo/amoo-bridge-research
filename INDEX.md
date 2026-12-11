@@ -27,6 +27,7 @@
 | 高德大富翁怎么进 | `docs/02-amap-daily-tasks.md` | 首页搜索框 (600,1263) 输「地图大富翁」→ 搜索 (880,384) |
 | 底部按钮被裁掉了 | `docs/03-pitfalls.md` 第 5 条 | 小窗会裁底部导航，先切全屏 |
 | 该不该相信 `by=text` | `docs/03-pitfalls.md` 第 2、7 条 | 同名按钮多、可能匹配到聊天记录，能用坐标就用坐标 |
+| 要在币安 App 里卖币 | `docs/07-binance-spot-sell.md` | K线页先上滑出面板；数量框 (400,950)、提交 (600,1550)，填完先 back 收键盘 |
 | 要在手机上点东西，但怕点到付款 | `docs/05-jarvis-mode-vs-our-bridge.md` | 走 `vgo.py act`，执行前自动扫付款词，命中即停并 handoff |
 | 副屏假死 / 通道冻结 / 点不动 | `docs/05-jarvis-mode-vs-our-bridge.md` | `vctl.py doctor --fix`；`vguard` 每 10 秒探活，连挂两次自动重拉 |
 
@@ -159,6 +160,7 @@ policy.json                     14 个 App，default deny；支付宝/微信/淘
 | 11-26 | 确认坐标偏移约 570 px；打通 ntfy 截图回传通道；同日答题 35→36→37 |
 | 11-27 | 确认「正向选项任选其一即可」；答题 37→38；本仓库建立并公开 |
 | 12-03 | 拆解他人「贾维斯模式」分享包；落地 `policy.json` 授权门 + `vgo` 付款闸 + `vguard` 探活 + `vctl doctor`；引入 human_only 只读名单 |
+| 12-11（夜）| 币安 App 现货卖出成交：3.074 TRUMP → 1.674 TRUMP + 1.0457 USDT；链路与坐标见 `docs/07` |
 | 12-11 | 截图回传实操跑通：ntfy 通道 + 200KB 截断续传 + 5 秒调用限制 + playwright ffmpeg 不可用；确认币安交易页 dump 空树、属「必须截图 + 视觉」类 |
 
 ---
