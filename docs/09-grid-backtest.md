@@ -136,3 +136,37 @@ TRUMP 振幅最大且反复穿越，才做出 +19.81%。
 - `paper_grid.py`（paper 网格）
 
 重启记录写 `guard.log`，只做拉起，不动数据。
+
+---
+
+## 十、化繁为简（2026-12-12 02:00 重构）
+
+参照 GitHub 上 star 靠前的几个网格项目（OctoBot 7046、binance_grid_trader 996、
+martin-binance 232、grid-pilot 225），共同的工程特征只有三条：
+**单进程循环 / 配置外置 / 状态落盘**，其余都是 UI 和框架壳子，对微小资金是负担。
+
+据此把原来的「5 进程 + 6 个一次性脚本 + 轮询守护」压成「3 进程 + 4 个文件」：
+
+| 之前 | 现在 |
+|---|---|
+| `monitor.py`（只记价格） | `echo.py`（同一循环里既记价又跑 paper 网格） |
+| `paper_grid.py`（虚拟成交） | 同上 |
+| `sweep.py`~`sweep4.py`（4 个临时扫描脚本） | 删掉，结论已固化进本文档 |
+| `guard.sh` 守 3 个进程 | 守 2 个（xray + echo） |
+| 参数散在各脚本 | 统一 `config.json` |
+
+现状（`/root/bn`）：
+
+```
+config.json   标的、轮询间隔、目标价、paper 参数
+echo.py       主循环：取价 → 记最低价/命中 → paper 网格 → 写 state.json
+tide.py       生产版（--action check/plan/run），等 API 解禁后接实盘
+backtest.py / grid.py   回测工具，只在研究时跑
+guard.sh      30 秒探活，只拉 xray 和 echo
+state.json    唯一状态出口，外部只读这一个文件
+```
+
+判断依据：这套东西的核心只有「取价 → 判断 → 下单」三步，
+任何超过三个常驻进程的设计都是给自己造维护债。
+本机 PID 1 是 `s6-svscan`，`systemd` 不可用，所以守护只能自建，
+但自建也要做到「只拉起、不动数据、不留状态」。
