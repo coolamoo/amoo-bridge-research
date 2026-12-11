@@ -27,6 +27,8 @@
 | 高德大富翁怎么进 | `docs/02-amap-daily-tasks.md` | 首页搜索框 (600,1263) 输「地图大富翁」→ 搜索 (880,384) |
 | 底部按钮被裁掉了 | `docs/03-pitfalls.md` 第 5 条 | 小窗会裁底部导航，先切全屏 |
 | 该不该相信 `by=text` | `docs/03-pitfalls.md` 第 2、7 条 | 同名按钮多、可能匹配到聊天记录，能用坐标就用坐标 |
+| 云侧要访问被墙的 API | `docs/08-egress-and-binance-api.md` | v2rayNG 导出 → 云侧 Xray socks 10808；CF 出口 IP 每次都变，API Key 白名单必失效 |
+| 想跑网格 / 算收益预期 | `docs/09-grid-backtest.md` | minNotional 1U 是硬门槛；盈亏看标的波动率不看方向；TRUMP 日均 1.6%，SOL 亏 |
 | 要在币安 App 里卖币 | `docs/07-binance-spot-sell.md` | K线页先上滑出面板；数量框 (400,950)、提交 (600,1550)，填完先 back 收键盘 |
 | 要在手机上点东西，但怕点到付款 | `docs/05-jarvis-mode-vs-our-bridge.md` | 走 `vgo.py act`，执行前自动扫付款词，命中即停并 handoff |
 | 副屏假死 / 通道冻结 / 点不动 | `docs/05-jarvis-mode-vs-our-bridge.md` | `vctl.py doctor --fix`；`vguard` 每 10 秒探活，连挂两次自动重拉 |
@@ -94,6 +96,16 @@ policy.json                     14 个 App，default deny；支付宝/微信/淘
 
 设备 exec **单次约 5 秒**（比 04 写的 10 秒更紧），等待一律进桥的 chain，传文件一律 nohup。
 手机端没有 PIL，唯一的 ffmpeg 是 playwright 精简版（无 image2/mjpeg demuxer），**别在端上缩图**。
+
+### 云侧出口 + 币安 API（2026-12-12 打通）
+
+```
+Xray 配置   /root/xrayrun/config.json   socks 入站 127.0.0.1:10808
+启动        cd /root/xrayrun && ./xray run -c config.json &
+验证        curl -s --socks5-hostname 127.0.0.1:10808 https://api.binance.com/api/v3/time
+出口        Cloudflare 新加坡，IP 每次变（104.28.x.x 池）→ Key 必须"不限制 IP"
+报错 -2015  key 已删 / 无现货权限 / IP 白名单，报文分不出，去 App 查
+```
 
 ### 判定信号
 
