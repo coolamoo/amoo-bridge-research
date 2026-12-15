@@ -30,7 +30,7 @@
 | 云侧要访问被墙的 API | `docs/08-egress-and-binance-api.md` | v2rayNG 导出 → 云侧 Xray socks 10808；CF 出口 IP 每次都变，API Key 白名单必失效 |
 | 想参考现成的网格项目 | `docs/09-grid-backtest.md` 第十一节 | OctoBot 太重、grid-pilot 理念最贴；该抄的是动态改单 + 追踪建仓，不是框架 |
 | 想跑网格 / 算收益预期 | `docs/09-grid-backtest.md` | minNotional 1U 是硬门槛；盈亏看标的波动率不看方向；TRUMP 日均 1.6%，SOL 亏 |
-| 要在币安 App 里卖币 | `docs/07-binance-spot-sell.md` | K线页先上滑出面板；数量框 (400,950)、提交 (600,1550)，填完先 back 收键盘 |
+| 要在币安 App 里买卖币 | `docs/11-binance-spot-buy.md`（买入，2026-12-15 成交）／`docs/07-binance-spot-sell.md`（卖出）| **币安跑在小窗，画面约 1200×2010**，底部导航 y 1885~2010、行情 (421,1947)、买入 (548,1970)；数量框 (425,995)，提交用 `tap text "买入 TRUMP"`（坐标点偶发无效） |
 | 要在币安广场发帖 / 写短文 / 图文帖 | `docs/10-binance-square-post.md` | 发现页浮动按钮 (1030,2300) 或 `1092 2403` 加号 → 整篇一次 type → 发布；中途 release 草稿必丢；加图卡在相册索引，用「覆盖已索引截图」的套路过；卡片只显示最后一段，别误判丢内容 |
 | 要在手机上点东西，但怕点到付款 | `docs/05-jarvis-mode-vs-our-bridge.md` | 走 `vgo.py act`，执行前自动扫付款词，命中即停并 handoff |
 | 副屏假死 / 通道冻结 / 点不动 | `docs/05-jarvis-mode-vs-our-bridge.md` | `vctl.py doctor --fix`；`vguard` 每 10 秒探活，连挂两次自动重拉 |
@@ -177,6 +177,7 @@ Xray 配置   /root/xrayrun/config.json   socks 入站 127.0.0.1:10808
 | 12-11（夜）| 币安 App 现货卖出成交：3.074 TRUMP → 1.674 TRUMP + 1.0457 USDT；链路与坐标见 `docs/07` |
 | 12-11 | 截图回传实操跑通：ntfy 通道 + 200KB 截断续传 + 5 秒调用限制 + playwright ffmpeg 不可用；确认币安交易页 dump 空树、属「必须截图 + 视觉」类 |
 | 12-14 | 币安广场发帖跑通（副屏）：发现→加号(1092,2403)→编辑器→一次性输入→发布；记下五个坑（息屏静默失败/草稿不存/act 16s 需后台/act 并发卡死/keep wake 堵队列）；App 内无 API Key 入口。见 `docs/10` |
+| 12-15 | 币安 App 现货买入成交：限价 0.729 买 1.43 TRUMP，花 1.04247 USDT；确认币安是「小窗」（1200×2010），底部导航 y 1885~2010，`tap text` 比坐标点更稳。见 `docs/11` |
 
 
 ---
