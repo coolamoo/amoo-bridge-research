@@ -33,6 +33,7 @@
 | 要在币安 App 里买卖币 | `docs/11-binance-spot-buy.md`（买入，2026-12-15 成交）／`docs/07-binance-spot-sell.md`（卖出）| **币安跑在小窗，画面约 1200×2010**，底部导航 y 1885~2010、行情 (421,1947)、买入 (548,1970)；数量框 (425,995)，提交用 `tap text "买入 TRUMP"`（坐标点偶发无效） |
 | 要在币安广场发帖 / 写短文 / 图文帖 | `docs/10-binance-square-post.md` | 发现页浮动按钮 (1030,2300) 或 `1092 2403` 加号 → 整篇一次 type → 发布；中途 release 草稿必丢；加图卡在相册索引，用「覆盖已索引截图」的套路过；卡片只显示最后一段，别误判丢内容 |
 | 输入框打不进字 / `text ok:false` / `viaEdit:0` | `docs/12-a11y-text-input.md` | Flutter 自绘框不暴露 SET_TEXT；走「剪贴板+长按粘贴」，或 A11y IME 的 `commitText`（Android 13+）；占位符 hint 不能当判据 |
+| 闲鱼每日任务（签到 + 跳转支付宝类） | `docs/13-xianyu-daily-tasks.md` | 走桥：我的(957,1977) → 闲鱼币(200,1800) → 任务奖励(985,991) → 任务按钮 x≈925；跳支付宝后回来点领取；授权弹窗点「暂不绑定」 |
 | 要在手机上点东西，但怕点到付款 | `docs/05-jarvis-mode-vs-our-bridge.md` | 走 `vgo.py act`，执行前自动扫付款词，命中即停并 handoff |
 | 副屏假死 / 通道冻结 / 点不动 | `docs/05-jarvis-mode-vs-our-bridge.md` | `vctl.py doctor --fix`；`vguard` 每 10 秒探活，连挂两次自动重拉 |
 
@@ -51,6 +52,17 @@
 命令队列         /sdcard/StepBridge/in/<id>.cmd
 结果             /sdcard/StepBridge/out/<id>.res
 截图             /sdcard/StepBridge/out/shot_*.jpg
+```
+
+### 闲鱼关键坐标（桥路线，小窗 1200×2040）
+
+```
+底部「我的」        (957, 1977)
+「闲鱼币」卡片       (200, 1800)
+「任务奖励」按钮     (985, 991)
+任务按钮              x ≈ 925，y ≈ 任务名 y + 25
+「打开支付宝」       (600, 1195)
+「暂不绑定」         (600, 1902)
 ```
 
 ### 高德关键坐标（真实触控点，非树坐标）
@@ -179,6 +191,7 @@ Xray 配置   /root/xrayrun/config.json   socks 入站 127.0.0.1:10808
 | 12-11 | 截图回传实操跑通：ntfy 通道 + 200KB 截断续传 + 5 秒调用限制 + playwright ffmpeg 不可用；确认币安交易页 dump 空树、属「必须截图 + 视觉」类 |
 | 12-14 | 币安广场发帖跑通（副屏）：发现→加号(1092,2403)→编辑器→一次性输入→发布；记下五个坑（息屏静默失败/草稿不存/act 16s 需后台/act 并发卡死/keep wake 堵队列）；App 内无 API Key 入口。见 `docs/10` |
 | 12-15 | 闲鱼「发服务」页正文打不进：定位到 Flutter 自绘框不暴露 `Action.SET_TEXT`/`Action.PASTE`（`viaEdit:0`、`editable=false`），最终用「剪贴板 + 长按菜单粘贴」写入 228 字并发布；同时调研出 A11y IME(`commitText`, Android 13+) 为首选通道。见 `docs/12` |
+| 12-15 | 闲鱼每日任务（签到 +80、蚂蚁庄园/支付宝农场/蚂蚁森林各领奖）桥路线全程跑通，1074→1554 币；副屏因 Shizuku 掉线改用桥。见 `docs/13` |
 | 12-15 | 币安 App 现货买入成交：限价 0.729 买 1.43 TRUMP，花 1.04247 USDT；确认币安是「小窗」（1200×2010），底部导航 y 1885~2010，`tap text` 比坐标点更稳。见 `docs/11` |
 
 
