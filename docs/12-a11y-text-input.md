@@ -188,3 +188,27 @@ adb shell am broadcast -a ADB_CLEAR_TEXT
   https://dev.to/galagent/the-paste-didnt-count-three-android-automation-failures-that-cost-me-a-day-2nc
 - Andee 的双通道设计（A11yIme 优先 + ADBKeyboard 兜底，含借还输入法纪律）：
   https://blog.gitcode.com/1667b4e1f4d9459dc056922ce81b6b9d.html
+
+---
+
+## 七、实测结果（桥 Pro 4.8，2026-12-15）
+
+按通道 1 改造后同上场景一次成功：
+
+```
+{"op":"chain","steps":[
+  {"op":"tap","x":600,"y":1200},          // 点正文，拿到输入连接
+  {"op":"wait","ms":3000},
+  {"op":"ime","value":"<228字>","mode":"replace","wait":3000,"settle":800}
+]}
+→ ime ok:true chars:228 verified:true readbackLen:282
+```
+
+- `mode:"replace"` 先 `setSelection(0,MAX)` + `deleteSurroundingText` 再 `commitText`，等于覆盖写；
+- 同一份文本此前需要「长按 → 点粘贴」，现在一次 `ime` 就落地，且能读回校验；
+- `text` op 仍然先用 SET_TEXT，失败自动降级到 ime（返回里带 `viaIme/imeOk/imeVerified`）；
+- 改造点：`res/xml/bridge_service_config.xml` 加 `flagInputMethodEditor`；
+  `onServiceConnected` 的 flags 加 `FLAG_INPUT_METHOD_EDITOR`；重写 `onCreateInputMethod()` 缓存 `InputMethod`。
+- 装机后无障碍服务会重新绑定，不需要手点；副屏那条路（文件管理 → 安装包 → 仍要安装）可装，
+  但主屏会被聊天窗抢前台，装 APK 结论上「副屏点、主屏不用点」。
+
