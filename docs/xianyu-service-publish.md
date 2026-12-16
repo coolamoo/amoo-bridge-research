@@ -212,3 +212,21 @@
 **用不上的**：Appium Flutter Driver 要求 App 自己开语义树（`SemanticsBinding.ensureSemantics()`），闲鱼不可能为我们改，排除。
 
 **本机现状**：端侧 Linux VM 里没有 adb/rish（`which adb` 空），桥也没有 keyevent op，所以第 1、2 条都要先给桥加能力或开一次调试通道。
+
+## 十六、adb 通道尝试结果（2026-12-16，端侧 proot）
+
+**能装、能跑，但配对起不来。**
+
+- 官方 `platform-tools-latest-linux.zip` 是 **x86_64**，在 arm64 设备上 `Exec format error`，不能用
+- 改用 apt 的 arm64 包：`apt-get download adb`（34.0.4-1build3）→ `dpkg-deb -x` 到用户目录
+- 缺库逐个补：`android-libbase / libcutils / liblog / libziparchive / libboringssl`（apt 可下）、
+  `libprotobuf32t64`（apt 索引版本 404，要从腾讯镜像 `ubuntu-ports` 直接下 `3.21.12-8.2ubuntu0.4`）、
+  `libusb-1.0-0`（直下 `1.0.27-1`）
+- 依赖齐了就能跑：`Android Debug Bridge version 1.0.41 / 34.0.4-debian`，`adb devices` 正常起 server
+
+**卡点**：`adb pair <ip>:<port> <code>` 报 `Failed: Unable to start pairing client.`
+- 端口是通的（端侧 `/dev/tcp/127.0.0.1:35345` 能连上），手机侧无线调试已开、配对码有效
+- `ldd` 无缺失库，kill-server 重来、`-a` 参数都无效
+- 判断：pairing client 需要 proot 里拿不到的 socket/线程能力，属环境限制
+
+**下一步方向**：把 adb 二进制推到手机原生 shell（Termux 之类）里跑，绕过 proot；或在原生侧 `adb pair` 后再连。
