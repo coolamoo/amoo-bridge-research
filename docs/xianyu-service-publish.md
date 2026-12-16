@@ -189,3 +189,26 @@
 **结论（别再试第四次）**：闲鱼「发服务」的价格只能人工点，或发布后走网页版商品管理改价（网页 input 是原生控件，`ime` 可写、页面回显可验证）。
 
 **顺带**：`服务区域`（"请选择服务区域"，约 `[384,527,716,654]`）可能是必填项，发布前要确认。
+
+## 十五、为什么"对自动化免疫"（GitHub/全网查证，2026-12-16）
+
+查证来源：Flutter 官方 issue（flutter/flutter#197605）、Android 开发者文档「让自定义视图更易用」、Appium/uiautomator2 实战帖、adbkeyboard 兼容性讨论、kaeawc/auto-mobile 的 eventOnly 分支。
+
+**根因（一句话）**：Flutter 是自绘引擎，无障碍树里的"输入框"是**合成的视觉占位节点**（focusable=false），不是真正持有输入连接的可编辑控件。三方自动化扫到的那个 `EditText` 不是它，所以：
+- `ACTION_SET_TEXT` 不生效
+- `ACTION_CLICK` 对只处理 onTouchEvent 的自绘控件无效
+- `InputConnection` 根本没建立 → 任何 IME commitText 都拿不到焦点
+
+这也解释了本轮所有现象，包括「同一个键盘的收起键能点、数字键点不动」——收起键是普通按钮，数字键是自绘控件。
+
+**三条真正能破的路（按本机可行性排）**
+
+1. **adb shell input**（最直接）：`input text 800`（纯 ASCII 可行）或 `input keyevent KEYCODE_8` 逐个敲。
+   前提是先让输入框拿到焦点，且有 adb/Shizuku 的执行权限。**这条路不需要对端配合**，是真正的破法。
+2. **ADBKeyboard 广播 + 借输入法**：`am broadcast -a ADB_INPUT_TEXT --es msg 800`。
+   Android 12+ 加了 IME 沙箱与 SELinux 限制，需要临时切默认输入法并等 ~350ms 绑定，成功率因 ROM 而异。
+3. **scrcpy 的 injectInputEvent**：直接往 InputManagerService 投原始 KeyEvent，兼容性最好，但要定制 server。
+
+**用不上的**：Appium Flutter Driver 要求 App 自己开语义树（`SemanticsBinding.ensureSemantics()`），闲鱼不可能为我们改，排除。
+
+**本机现状**：端侧 Linux VM 里没有 adb/rish（`which adb` 空），桥也没有 keyevent op，所以第 1、2 条都要先给桥加能力或开一次调试通道。
