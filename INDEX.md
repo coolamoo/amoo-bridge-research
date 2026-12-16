@@ -34,6 +34,10 @@
 | 要在币安广场发帖 / 写短文 / 图文帖 | `docs/10-binance-square-post.md` | 发现页浮动按钮 (1030,2300) 或 `1092 2403` 加号 → 整篇一次 type → 发布；中途 release 草稿必丢；加图卡在相册索引，用「覆盖已索引截图」的套路过；卡片只显示最后一段，别误判丢内容 |
 | 输入框打不进字 / `text ok:false` / `viaEdit:0` | `docs/12-a11y-text-input.md` | Flutter 自绘框不暴露 SET_TEXT；走「剪贴板+长按粘贴」，或 A11y IME 的 `commitText`（Android 13+）；占位符 hint 不能当判据 |
 | 闲鱼每日任务（签到 + 跳转支付宝类） | `docs/13-xianyu-daily-tasks.md` | 走桥：我的(957,1977) → 闲鱼币(200,1800) → 任务奖励(985,991) → 任务按钮 x≈925；跳支付宝后回来点领取；授权弹窗点「暂不绑定」 |
+| 坐标要不要写死 / 换了设备点不中 | `docs/14-bridge-v2-contract.md` | v2 起全链路用归一化 0..1000：`nx/ny`，返回带 `ncenter`；1200×2670 上往返零误差（969,1978→808,741→969,1978） |
+| 点下去了但打错地方 / 页面已跳转还在点 | `docs/14-bridge-v2-contract.md` 第 3 节 | 动作带 `obs`，页面 hash 变了或超 60s 就返回 `STALE_OBSERVATION` 且**不点** |
+| 只有执行器一半能用，想先验「看+决策」 | `docs/14-bridge-v2-contract.md` 第 5 节 | `guide` 模式：同一份 plan 逐条推给人做，不替你点 |
+| 手工做过一遍的流程想存下来重跑 | `docs/14-bridge-v2-contract.md` 第 6 节 | `record` 录制 → `intent` 回放，坐标存归一化，回放时自愈 |
 | 要在手机上点东西，但怕点到付款 | `docs/05-jarvis-mode-vs-our-bridge.md` | 走 `vgo.py act`，执行前自动扫付款词，命中即停并 handoff |
 | 副屏假死 / 通道冻结 / 点不动 | `docs/05-jarvis-mode-vs-our-bridge.md` | `vctl.py doctor --fix`；`vguard` 每 10 秒探活，连挂两次自动重拉 |
 
@@ -53,6 +57,17 @@
 结果             /sdcard/StepBridge/out/<id>.res
 截图             /sdcard/StepBridge/out/shot_*.jpg
 ```
+
+### 归一化坐标换算（v2）
+
+```
+px = round(n * (W-1) / 1000)
+ n = round(px * 1000 / (W-1))
+```
+
+- 0..1000 闭区间整数，越界报 `BAD_COORD`，不静默截断
+- 本机 1200×2670：往返零误差；尺寸 <1001 时多对一，误差 ≤1px（数学必然）
+- 一次调用里像素 `x/y` 与归一化 `nx/ny` 不许混用
 
 ### 闲鱼关键坐标（桥路线，小窗 1200×2040）
 
@@ -193,6 +208,7 @@ Xray 配置   /root/xrayrun/config.json   socks 入站 127.0.0.1:10808
 | 12-15 | 闲鱼「发服务」页正文打不进：定位到 Flutter 自绘框不暴露 `Action.SET_TEXT`/`Action.PASTE`（`viaEdit:0`、`editable=false`），最终用「剪贴板 + 长按菜单粘贴」写入 228 字并发布；同时调研出 A11y IME(`commitText`, Android 13+) 为首选通道。见 `docs/12` |
 | 12-15 | 闲鱼每日任务（签到 +80、蚂蚁庄园/支付宝农场/蚂蚁森林各领奖）桥路线全程跑通，1074→1554 币；副屏因 Shizuku 掉线改用桥。见 `docs/13` |
 | 12-15 | 币安 App 现货买入成交：限价 0.729 买 1.43 TRUMP，花 1.04247 USDT；确认币安是「小窗」（1200×2010），底部导航 y 1885~2010，`tap text` 比坐标点更稳。见 `docs/11` |
+| 12-17 | 桥 Pro v2 契约落地：坐标归一化 0..1000、观察令牌 `obs`(ttl 60s/一次性)、`verify:content`+`suggest`、`guide` 引导模式、`record/intent` 示教自愈。换算已穷举验证（本机零误差）。见 `docs/14` |
 
 
 ---
