@@ -251,3 +251,20 @@
 注意 adb 视角的内容区高度是 **2329**（不是桥报的 2670），底部 tab 在 y≈2226，坐标不能混用。
 
 **未完成**：真实点按调试被"手机被用户占用"打断（焦点反复回到 com.stepos.ailauncher），需要手机静置几分钟才能一次跑完。
+
+## 十八、adb 通道实战踩坑（2026-12-16 第二轮）
+
+1. **task 被钉在窗口里**：`dumpsys activity activities` 显示 `mode=stepos-pinned-window`，此时 `am start` 返回 `Status: ok, TotalTime: 0` 但焦点仍是 launcher，点哪都没反应。
+   解法：`am force-stop com.taobao.idlefish` 后重开 → `mode=fullscreen`，焦点正常。
+2. **Agent-VScreen 窗口遮挡主屏**：它的 MainActivity（`mStopped=true`）留在 task 栈顶时，`uiautomator dump` 只得到 4.8KB、单个空 FrameLayout。
+   解法：`am force-stop com.kilon.agentvscreen`，再 dump 立刻恢复 30KB 全量文本。
+3. **闲鱼 flutter 页面 a11y 全盲**：`FishFlutterBoostActivity` 的 dump 只有 1 个 FrameLayout，无任何 text/desc。发布弹层、发布表单属此类，**坐标法之外没有文本定位手段**。
+4. **端侧图片传不回云侧**：Cortex 会省略大段 base64（实测 21KB 被省略）。缩略图 base64 回传这条路不通。
+5. **端侧已装 pillow**（`pip install --break-system-packages pillow -i 清华源`，7 秒装好），可用于端侧做灰度/ASCII 缩略图，但**读不出汉字**。
+6. 端侧**没有** convert / ffmpeg / tesseract / cv2；磁盘仅剩 205MB，装不了 onnx OCR。
+7. 有用的快速探针：
+   - 焦点：`dumpsys window | grep -m1 mCurrentFocus`（30ms）
+   - 页面类名：同上（能看到 FishFlutterBoostActivity）
+   - 界面变化：`shell screencap -p /sdcard/a.png; md5sum` 在端侧比 md5，不必 pull
+   - dump：`uiautomator dump --compressed`（约 2s，普通 dump 常超 10s）
+8. `nodes` 的单次 exec 有约 **10 秒**墙钟上限，超时 SIGKILL；把 dump / pull / 解析拆成多条命令发。
