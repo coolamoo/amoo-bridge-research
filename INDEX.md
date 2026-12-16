@@ -34,6 +34,7 @@
 | 要在币安广场发帖 / 写短文 / 图文帖 | `docs/10-binance-square-post.md` | 发现页浮动按钮 (1030,2300) 或 `1092 2403` 加号 → 整篇一次 type → 发布；中途 release 草稿必丢；加图卡在相册索引，用「覆盖已索引截图」的套路过；卡片只显示最后一段，别误判丢内容 |
 | 输入框打不进字 / `text ok:false` / `viaEdit:0` | `docs/12-a11y-text-input.md` | Flutter 自绘框不暴露 SET_TEXT；走「剪贴板+长按粘贴」，或 A11y IME 的 `commitText`（Android 13+）；占位符 hint 不能当判据 |
 | 闲鱼每日任务（签到 + 跳转支付宝类） | `docs/13-xianyu-daily-tasks.md` | 走桥：我的(957,1977) → 闲鱼币(200,1800) → 任务奖励(985,991) → 任务按钮 x≈925；跳支付宝后回来点领取；授权弹窗点「暂不绑定」 |
+| 文件管理器/桌面里 tap 点了没反应 | `docs/14-bridge-v2-contract.md` 第 10 节 | `dump` 的 y 与真实触控点差约 299px（本机文件管理器实测）；一律用 `do` 让桥自己定位 |
 | 坐标要不要写死 / 换了设备点不中 | `docs/14-bridge-v2-contract.md` | v2 起全链路用归一化 0..1000：`nx/ny`，返回带 `ncenter`；1200×2670 上往返零误差（969,1978→808,741→969,1978） |
 | 点下去了但打错地方 / 页面已跳转还在点 | `docs/14-bridge-v2-contract.md` 第 3 节 | 动作带 `obs`，页面 hash 变了或超 60s 就返回 `STALE_OBSERVATION` 且**不点** |
 | 只有执行器一半能用，想先验「看+决策」 | `docs/14-bridge-v2-contract.md` 第 5 节 | `guide` 模式：同一份 plan 逐条推给人做，不替你点 |
