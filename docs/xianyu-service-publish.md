@@ -230,3 +230,24 @@
 - 判断：pairing client 需要 proot 里拿不到的 socket/线程能力，属环境限制
 
 **下一步方向**：把 adb 二进制推到手机原生 shell（Termux 之类）里跑，绕过 proot；或在原生侧 `adb pair` 后再连。
+
+## 十七、adb 通道打通（2026-12-16，最终可用）
+
+**结论：有 adb 之后，shell 全部可用，自绘键盘不再是死路。**
+
+可复现步骤：
+1. 电脑 USB 连手机 → `adb tcpip 5555`（电脑显示 unauthorized 也能成功）
+2. 手机弹「允许 USB 调试」→ 勾「一律允许」
+3. 端侧（/root/pt/out/usr/bin/adb，34.0.4 arm64 + libprotobuf/libusb）：
+   `adb -P 5039 -s 127.0.0.1:5555 ...`
+
+**两个坑（都会让人以为配不上对）**
+- 端侧默认 5037 被 Termux 的 adb server 占着，直接 `adb devices` 会**静默卡死**；必须 `-P 5039` 换端口
+- `adb pair` 在端侧 proot 里永远报 `Unable to start pairing client`，别再试；走电脑 `tcpip 5555` 才是正路
+
+**验证**：`adb shell getprop ro.build.version.release` → `16`
+
+**界面读取**：`uiautomator dump --compressed /sdcard/ui.xml` 约 2s，普通 dump 常超 10s；pull 后按 `text=... bounds=[x1,y1][x2,y2]` 解析即可拿到可点坐标。
+注意 adb 视角的内容区高度是 **2329**（不是桥报的 2670），底部 tab 在 y≈2226，坐标不能混用。
+
+**未完成**：真实点按调试被"手机被用户占用"打断（焦点反复回到 com.stepos.ailauncher），需要手机静置几分钟才能一次跑完。
