@@ -268,3 +268,46 @@
    - 界面变化：`shell screencap -p /sdcard/a.png; md5sum` 在端侧比 md5，不必 pull
    - dump：`uiautomator dump --compressed`（约 2s，普通 dump 常超 10s）
 8. `nodes` 的单次 exec 有约 **10 秒**墙钟上限，超时 SIGKILL；把 dump / pull / 解析拆成多条命令发。
+
+## 十九、决定性结论：桥的 dump 就是「眼睛」，价格已实填成功（2026-12-16 16:5x）
+
+用户提示「去 GitHub 仓库看看眼睛怎么来的」→ 指向 `docs/05-jarvis-mode-vs-our-bridge.md` 那句：
+**「dump 是这套东西的眼睛：先 dump，按 viewId 后缀找控件，取 bounds 中心点再 tap。别写死坐标。」**
+
+### 为什么之前一直看不见
+- `uiautomator dump` 对闲鱼 flutter 页只能拿到 1 个空 FrameLayout（4853 字节），**全盲**
+- 桥的 dump 基于无障碍，flutter 的 semantics 节点能读到：**同一页面 145 个节点**
+
+### 桥 dump 的回执格式（可直接用）
+```json
+{"op":"dump","ok":true,"app":"com.taobao.idlefish","screen":[1200,2670],
+ "lines":[{"t":"(卖闲置)","y":2436,"click":true}, ...]}
+```
+`t` 是文本（含括号，用**包含匹配**），`y` 是行纵坐标，`click` 表示可点。
+
+### 实操三步（本轮全部验证通过）
+1. `{"op":"tap","text":"卖闲置"}` → `how:"ACTION_CLICK"`，flutter 页有效
+2. `{"op":"tap","text":"发服务"}` → 进发服务表单
+3. `{"op":"tap","text":"价格"}` → 弹出**自绘数字键盘**，键位也是节点：
+   `8 / 0 / . / 删除 / 确定 / 收起键盘` → 依次 `tap 8` `tap 0` `tap 0`
+4. 回读验证：`价格设置800` → 确定后 `价格，¥800.00元`，并出现 `预估到手价 ¥795.2`（0.6% 服务费 4.8）——**数字是平台自己算的，等于交叉验证**
+
+### 发服务表单的完整节点地图（1200x2670）
+| y | 节点 | 说明 |
+|---|---|---|
+| 214/215 | 小红书起号陪跑 / 存草稿 / 发布 | 左上标题（服务名）、底部按钮 |
+| 529 | 添加图片 | 首图 |
+| 789-1088 | 服务流程/服务时长/计费方式/个人优势 | 描述区占位提示 |
+| 1067 | 短标题 | 独立标题框 |
+| 1468 | 双沙购物中心 | 位置 |
+| 2099 | 详情 / 留资卡 | 留资卡默认开启 |
+| 2457 | 商品规格（非必填） | |
+| 2551 | 价格，¥800.00元 | 价格行 |
+
+### 前台争抢问题（重要）
+- 桥的 `{"op":"launch"}` 拉不起闲鱼：ailauncher 会立刻抢回前台（用户每看一次消息就抢一次）
+- **要用 adb 拉**：`am start -n com.taobao.idlefish/.maincontainer.activity.MainActivity`，2 秒后焦点才稳
+- 操作期间用户不要碰手机，否则前功尽弃
+
+### 一句话 SOP
+**adb 负责把 App 拉到前台，桥负责看（dump）和点（tap text / tap 数字键），uiautomator 只在原生页有用。**
