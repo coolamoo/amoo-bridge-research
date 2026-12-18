@@ -27,6 +27,7 @@
 | `02-vcp-daily.md` | VCP漏斗日报（工作日 15:10） | 工作日 | 无（cron 指令即口径） |
 | `03-backup-patrol.md` | 画画日记·三天备份巡检（01:30） | 每 3 天 | `/root/bili-studio/备份索引.md` |
 | `04-hourly-patrol.md` | 联动板留言 + B站评论巡检（每小时） | 每小时 | `/root/bili-studio/NTGY.md` §二十四 |
+| `05-daily-bean-amap.md` | 每日 A豆签到 + 高德达人答题（09:10） | 每天 | `/root/.openclaw/workspace/tools/amoo_bean.md`、`research/GAODE-ANSWER.md` |
 
 ## 新卡模板
 
@@ -60,6 +61,5 @@
 
 ## 还没写卡的任务（待补）
 
-- 每日 A豆签到 + 高德答题（每天 09:10）
 - 闲鱼每日任务（每天 23:00）
 - TRUMP 低吸高抛监控（每小时）
