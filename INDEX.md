@@ -41,6 +41,7 @@
 | 手工做过一遍的流程想存下来重跑 | `docs/14-bridge-v2-contract.md` 第 6 节 | `record` 录制 → `intent` 回放，坐标存归一化，回放时自愈 |
 | 要在手机上点东西，但怕点到付款 | `docs/05-jarvis-mode-vs-our-bridge.md` | 走 `vgo.py act`，执行前自动扫付款词，命中即停并 handoff |
 | 副屏假死 / 通道冻结 / 点不动 | `docs/05-jarvis-mode-vs-our-bridge.md` | `vctl.py doctor --fix`；`vguard` 每 10 秒探活，连挂两次自动重拉 |
+| 又是一次重复任务（日报 / 出片 / 备份巡检）开工 | `playbooks/` 目录 | 先读对应复现卡：前置检查 → 步骤 → 历史坑 → 验收；收工更新「最近一次」 |
 
 ---
 

@@ -29,6 +29,7 @@
 | `docs/04-screenshot-channel.md` | 把设备截图送到远端看懂的通道（ntfy 中转） |
 | `docs/07-binance-spot-sell.md` / `docs/11-binance-spot-buy.md` | 币安 App 现货卖出 / 买入的实测链路、小窗坐标与八个坑 |
 | `docs/13-xianyu-daily-tasks.md` | 闲鱼每日任务（签到 + 跳转支付宝类）最快路径、坐标与授权弹窗处理 |
+| `playbooks/` | **复现卡**：重复任务的开工前速查（B站期号 / VCP 日报 / 备份巡检），含前置检查、步骤、历史坑、验收 |
 | `scripts/send-cmd.sh` | 往队列写命令并等结果的封装 |
 | `scripts/relay-shot.sh` | 设备侧后台上传最新截图的脚本 |
 
