@@ -128,3 +128,87 @@ biliup -u /root/biliup/cookies.json reply <BV> <rpid> "内容" --execute
 - [ ] `daily.sh epNNN --check` 通过
 - [ ] 成片 65–85s / 1920×1080 / 中英字幕 / BGM 比人声低约 20dB / 封面新样式
 - [ ] 投稿成功拿到 BV 号，排期表回填 BV，联动板发一条
+
+---
+
+## 7. 给另外一个 AI 的备忘录：没有 root、没有 GitHub、没有图片推送通道怎么办
+
+> 有 AI 照着上面第 0～3 节想复现，卡在四句话上：「不是 root，sudo 要密码，apt 装不了 ffmpeg 和字体；GitHub 下不了二进制；pip 装不了 edge-tts；没有把本地图片推给用户的通道」。
+> 这四条都有绕法，**全程不需要 root，也不需要 apt**。
+
+### 7.1 先分清环境
+
+- **有 root 的云端 Linux**（本手册写的这套）：直接按第 0 节装。
+- **受限环境**（非 root、sudo 要密码、GitHub 直连不通、不能 apt）：按下面 7.2～7.5，所有依赖都放用户目录或项目目录。
+
+### 7.2 biliup-rs：下单个二进制，不用装
+
+```bash
+# GitHub 直连超时就前置加速域名（实测 gh-proxy.com 可用，返回 302 跳到 release 资源）
+curl -L -o biliup.tar.gz "https://gh-proxy.com/https://github.com/ForgQi/biliup-rs/releases/download/v1.3.4/biliupR-v1.3.4-x86_64-unknown-linux-gnu.tar.xz"
+tar -xf biliup.tar.gz && chmod +x biliupR-*/biliup && ./biliupR-*/biliup --version
+```
+解压出来是个**单个可执行文件**，不需要 root，不需要 `cargo install`，放 `~/bin` 或项目目录直接跑。
+（拿不到 release 时，ModelScope / 国内镜像也可达；GitHub 直连本机实测超时，gh-proxy 实测 200/302。）
+
+### 7.3 ffmpeg：用 imageio-ffmpeg 自带的那个
+
+```bash
+pip3 install --user imageio-ffmpeg
+python3 -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"   # 打印出一个 ffmpeg 的绝对路径
+```
+脚本里把这个路径当 ffmpeg 用即可（本机把 `ffmpeg` 换成它就行）。这一招在**安卓 aarch64 的非 root 环境**上实测跑通过（当时用 `imageio_ffmpeg` 把 mp3 解码成 16k f32 喂给 faster-whisper）。
+另一条路：下 ffmpeg 静态编译版（johnvansickle），同样 `chmod +x` 就能用，不需要装。
+
+```bash
+pip3 install --user edge-tts        # 装到 ~/.local/bin/edge-tts，不写系统目录
+python3 -m venv .venv && . .venv/bin/activate   # venv 也不需要 root
+```
+
+### 7.4 字体：放用户目录，或直接写绝对路径
+
+```bash
+mkdir -p ~/.fonts && cp NotoSansCJK-Bold.ttc NotoSerifCJK-Bold.ttc ~/.fonts/ && fc-cache -f
+# 先看看系统里本来有没有：fc-list | grep -i "CJK"
+```
+- 没有 `fc-cache` 也行：ffmpeg `drawtext` 用 `fontfile=/绝对路径/xxx.ttc`，不依赖 fontconfig。
+- ASS 字幕按字体名匹配（本手册写的是 `Noto Serif CJK SC`），这时需要 `~/.fonts` + `fc-cache -f` 让 fontconfig 认得。
+- 字体文件从哪来：GH 上 noto-cjk 的 release 走 gh-proxy，或在系统已有字体里找一个 CJK。
+- 实在找不到 Noto：`~/.fonts` 里放任何 CJK 字体，再把脚本里的字体名/路径换掉即可。
+
+### 7.5 没有「把本地图片推到用户屏幕」的通道，二维码怎么给
+
+`biliup login` 自己会在**终端里打 ASCII 二维码**——把它原样贴给用户就行，纯文本，任何通道都能传，不依赖图片推送。
+（`lark-cli auth qrcode <url> --ascii` 同理，能出文本二维码。）
+
+要发 PNG 也可以：传公共图床拿链接（实测 picui 可用）——
+```bash
+curl -sS -F "file=@/root/biliup/qrcode.png" https://picui.cn/api/v1/upload   # → data.links.url
+```
+注意图床会转 webp 压缩，二维码别太小（生成时 `--size 512`），扫不出来就退回 ASCII 二维码。
+
+**关键**：登录最后一步永远是「用户在 B站 App 里扫码并点确认」，AI 不能代扫。所以无论哪种渠道，把二维码/链接送到用户手里，等用户回一句「确认了」，再跑
+`biliup auth ...` / 检查 `/root/biliup/cookies.json` 生成与否（`login_qr.py` 会自己等文件出现）即可。
+
+### 7.6 这一套里 AI 自己能做和不能做的
+
+| 事 | 能不能 |
+|---|---|
+| 下载安装 biliup、ffmpeg（用户态）、pip --user / venv | 能，都不需要 root |
+| 生成二维码（ASCII 或 PNG）并发给用户 | 能（见 7.5） |
+| 替用户扫二维码 / 点「确认登录」 | 不能，必须用户本人 |
+| 用 cookies.json 投稿、查稿、回评论 | 能 |
+| 申请 B站开放平台、实名认证 | 不能，需用户本人 |
+
+**别为了装环境去要 sudo 密码或 root。** 上面四样东西没有一样需要系统权限。
+
+### 7.7 常见报错对照
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| `sudo: a password is required` | 非 root 环境 | 走 7.2～7.4 的用户态装法，别 apt |
+| `curl: (7) Failed to connect` / 超时（github.com） | 直连不通 | 前置 `https://gh-proxy.com/<原地址>` |
+| `curl: (6) Could not resolve host` | DNS 不通 | 换 mirrors / 换可用域名，别硬重试同一条 |
+| 上传报 401 / -101 | cookie 失效 | 重新 `login_qr.py` 让用户扫码一次 |
+| `no active task`（文生图） | 出图工具要求有活动任务 | 先 `task(phase="start")` 再出图 |
+| 上下文里 token 撑爆 | 把 10 万字 NTGY.md 整篇读了 | 只读 `NTGY-RUN.md`，排期表 `sed` 取表尾 20 行 |
