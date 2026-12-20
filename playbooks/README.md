@@ -23,7 +23,7 @@
 
 | 卡 | 对应定时任务 | 频率 | 详细手册 |
 |---|---|---|---|
-| `01-bili-episode.md` | B站每日更新-画画日记（19:10） | 每天 | `/root/bili-studio/NTGY-RUN.md` |
+| `01-bili-episode.md` | B站每日更新-画画日记（19:10） | 每天 | `/root/bili-studio/NTGY-RUN.md`；接入安装见 `docs/16-bili-setup.md` |
 | `02-vcp-daily.md` | VCP漏斗日报（工作日 15:10） | 工作日 | 无（cron 指令即口径） |
 | `03-backup-patrol.md` | 画画日记·三天备份巡检（01:30） | 每 3 天 | `/root/bili-studio/备份索引.md` |
 | `04-hourly-patrol.md` | 联动板留言 + B站评论巡检（每小时） | 每小时 | `/root/bili-studio/NTGY.md` §二十四 |
