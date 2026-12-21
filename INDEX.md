@@ -212,6 +212,7 @@ Xray 配置   /root/xrayrun/config.json   socks 入站 127.0.0.1:10808
 | 12-15 | 币安 App 现货买入成交：限价 0.729 买 1.43 TRUMP，花 1.04247 USDT；确认币安是「小窗」（1200×2010），底部导航 y 1885~2010，`tap text` 比坐标点更稳。见 `docs/11` |
 | 12-17 | 桥 Pro v2 契约落地：坐标归一化 0..1000、观察令牌 `obs`(ttl 60s/一次性)、`verify:content`+`suggest`、`guide` 引导模式、`record/intent` 示教自愈。换算已穷举验证（本机零误差）。见 `docs/14` |
 | 12-17 | 打通稳定装机通道：私有仓库 `amoo-bridge-dist` + asset API + token 下载 + sha256 校验；4.9 已归档，手机实测一致。见 `docs/15` |
+| 12-21 | 调研「像人」的自动化：UHID 触摸 / mumdad 随机化 / 曲线滑轨 / ActReal 的 touch+IMU；记下桥可做的最小改动。见 `docs/16` |
 
 
 ---
