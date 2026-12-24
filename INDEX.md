@@ -42,6 +42,8 @@
 | 要在手机上点东西，但怕点到付款 | `docs/05-jarvis-mode-vs-our-bridge.md` | 走 `vgo.py act`，执行前自动扫付款词，命中即停并 handoff |
 | 副屏假死 / 通道冻结 / 点不动 | `docs/05-jarvis-mode-vs-our-bridge.md` | `vctl.py doctor --fix`；`vguard` 每 10 秒探活，连挂两次自动重拉 |
 | 又是一次重复任务（日报 / 出片 / 备份巡检）开工 | `playbooks/` 目录 | 先读对应复现卡：前置检查 → 步骤 → 历史坑 → 验收；收工更新「最近一次」 |
+| 想抄手机端保活 / 断线重连 / 通知弹窗的做法 | `docs/17-stepx-companion.md` | 无线已验证通道 TTL 4 s；重连退避 2→60 s 最多 6 次；连续 2 次空快照才判断开；已写出的请求不重放；本地 socket `stepx_push_v1` + revision 增量 |
+| 要做同账号设备互联（手机↔电脑/后端，配对 + 远程调用） | `docs/18-cindy-device-link.md` | 加入码 10 min → 主人审批 → 4 位配对码 → 一次性凭证；中继改写 `src`；白名单默认拒绝 + 撤销代次；最小实现 27 条断言 |
 
 ---
 
@@ -213,6 +215,7 @@ Xray 配置   /root/xrayrun/config.json   socks 入站 127.0.0.1:10808
 | 12-17 | 桥 Pro v2 契约落地：坐标归一化 0..1000、观察令牌 `obs`(ttl 60s/一次性)、`verify:content`+`suggest`、`guide` 引导模式、`record/intent` 示教自愈。换算已穷举验证（本机零误差）。见 `docs/14` |
 | 12-17 | 打通稳定装机通道：私有仓库 `amoo-bridge-dist` + asset API + token 下载 + sha256 校验；4.9 已归档，手机实测一致。见 `docs/15` |
 | 12-21 | 调研「像人」的自动化：UHID 触摸 / mumdad 随机化 / 曲线滑轨 / ActReal 的 touch+IMU；记下桥可做的最小改动。见 `docs/16` |
+| 12-24 | 读完 StepX Companion 0.2.189 的保活 / 重连 / 通知 / 界面回复源码（Java + Rust）；读完 Cindy device-link 中继源码并做了最小实现 `cindy-link-mini`（27 条断言通过）。见 `docs/17`、`docs/18` |
 
 
 ---
