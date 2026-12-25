@@ -42,7 +42,7 @@
 | 要在手机上点东西，但怕点到付款 | `docs/05-jarvis-mode-vs-our-bridge.md` | 走 `vgo.py act`，执行前自动扫付款词，命中即停并 handoff |
 | 副屏假死 / 通道冻结 / 点不动 | `docs/05-jarvis-mode-vs-our-bridge.md` | `vctl.py doctor --fix`；`vguard` 每 10 秒探活，连挂两次自动重拉 |
 | 又是一次重复任务（日报 / 出片 / 备份巡检）开工 | `playbooks/` 目录 | 先读对应复现卡：前置检查 → 步骤 → 历史坑 → 验收；收工更新「最近一次」 |
-| 想抄手机端保活 / 断线重连 / 通知弹窗的做法 | `docs/17-stepx-companion.md` | 无线已验证通道 TTL 4 s；重连退避 2→60 s 最多 6 次；连续 2 次空快照才判断开；已写出的请求不重放；本地 socket `stepx_push_v1` + revision 增量；第二层已开跑（12-24，自家 App 实测，见 §7.1）|
+| 想抄手机端保活 / 断线重连 / 通知弹窗的做法 | `docs/17-stepx-companion.md` | 无线已验证通道 TTL 4 s；重连退避 2→60 s 最多 6 次；连续 2 次空快照才判断开；已写出的请求不重放；本地 socket `stepx_push_v1` + revision 增量；第二层已开跑（12-24，自家 App 实测，见 §7.1） |
 | 要做同账号设备互联（手机↔电脑/后端，配对 + 远程调用） | `docs/18-cindy-device-link.md` | 加入码 10 min → 主人审批 → 4 位配对码 → 一次性凭证；中继改写 `src`；白名单默认拒绝 + 撤销代次；最小实现 27 条断言 |
 | 节点掉线了 / 想查保活重连该怎么改 | `docs/19-bridge-keepalive.md` | 云端 gateway 好、设备会话断；设备端要「连续 2 次空快照才判死 + 2→60 s 退避 + 前台服务保活」；节点不在线别写 in/ 队列 |
 
