@@ -92,3 +92,12 @@ ping（恢复后） → ok:true, paused:false
 - FileObserver 替代轮询：`/sdcard` 上的 inotify 是否在真机触发没法直接观测，1.5 s 兜底轮询保留。
 - 进程被系统强杀后能否自启（前台服务 + START_STICKY 需在锁屏/省电下才见真章）。
 - 「连续 2 次空快照才判死」「2/4/8/16/32/60 s 退避」「onAvailable 后等 1.5 s」属**设备端节点**（STEPX Neo 官方 App），不在我们桥的代码范围里。
+
+### 7.4 4.27（vc39）—— 心跳计数 + out/ 清理
+
+- `bridge.json` 新增两个计数：`wakes`（FileObserver 叫醒次数）/ `ticks`（1.5 s 兜底轮询醒来的次数）
+- 启动时清一次 `out/`：7 天前全删、`.tmp` 一律删、超过 300 个只留最新 300 个 → 实测 **3509 个 / 103 MB → 300 个 / 3.2 MB**
+- 真机验证：
+  - 写一条 `ping` 的 cmd → `wakes` 从 0 → 2 → 4（每来一个 cmd 两次，**FileObserver 在 /sdcard 上确实会触发**）
+  - 空闲 ~50 s → `ticks` 10 → 40（≈1.5 s 一次，兜底轮询还在跑）
+- 结论：observer 可用 → 下一步可以把兜底轮询从 1.5 s 拉长（省电，仍由 observer 秒醒）
