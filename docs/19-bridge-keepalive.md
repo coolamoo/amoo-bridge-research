@@ -55,3 +55,40 @@
 - 事故当时手机是什么状态（锁屏 / 省电 / 切网 / 被杀）——云端看不到。
 - 12-25 节点是否在线过。
 - 上述调整是「参考 stepx 源码的清单」，不是已经验证过的修法。
+
+## 7. 已落地的桥改动（Amoo桥Pro 4.25 / 4.26）
+
+把上面 §3 里「云端这边能改的」做进了自家桥（`com.stepclaw.bridge`，release `amoo-bridge-dist`）。
+
+### 7.1 4.25（vc37）—— 心跳 / 原子写 / 暂停 / 不重放
+
+| 项 | 做法 | 真机验证 |
+|---|---|---|
+| 心跳带过期时间 | `/sdcard/StepBridge/bridge.json` 每 15 s 写一次 `{updatedAt, expiresAt(now+60s), paused, version, pid}` | 连读两次 `updatedAt` 前进、`expiresAt - updatedAt == 60000` |
+| 首页状态行 | 新增「心跳：在线（expiresAt HH:MM:SS）」 | `observe` 读到该行 |
+| 原子写结果 | `out/*.res` 先写 `.tmp` 再 rename | 无半截 JSON |
+| 用户暂停 | App 首页「8. 暂停 / 继续桥」→ `bridge.json.paused=true`，新命令返回 `{"ok":false,"code":"PAUSED","error":"用户暂停了桥，未执行"}` | 暂停后 `dump` 返回 PAUSED |
+| 半截命令不重放 | 执行中会留 `in/<id>.cmd.doing`；桥重启发现 `.doing` → `out/<id>.res` 写 `{"ok":false,"code":"UNCONFIRMED","error":"上次执行到一半桥断了，结果不确定，不自动重放；请先看手机现状"}`，不重放 | 手工放 `fake425.cmd.doing` → 重装 4.26 启动后得到 UNCONFIRMED，`.doing` 被清 |
+
+### 7.2 4.26（vc38）—— 暂停不再死锁
+
+4.25 的暂停是**全封**：暂停后连「解除暂停」的命令都进不来，只能靠人手动去 App 点。
+4.26 只开两个口子：
+
+- `op=ping`：照常返回 `pong:true`，并带 `paused:true`（用来判断「桥活着，只是被暂停了」）；
+- `op=resume`：返回 `{"resumed":true}` 并把 `paused` 置回 false。
+
+其余 op 在暂停态仍返回 `PAUSED`。验证：
+
+```
+ping（暂停态） → ok:true, paused:true
+dump（暂停态） → ok:false, code:PAUSED
+resume        → ok:true, resumed:true
+ping（恢复后） → ok:true, paused:false
+```
+
+### 7.3 仍未验证
+
+- FileObserver 替代轮询：`/sdcard` 上的 inotify 是否在真机触发没法直接观测，1.5 s 兜底轮询保留。
+- 进程被系统强杀后能否自启（前台服务 + START_STICKY 需在锁屏/省电下才见真章）。
+- 「连续 2 次空快照才判死」「2/4/8/16/32/60 s 退避」「onAvailable 后等 1.5 s」属**设备端节点**（STEPX Neo 官方 App），不在我们桥的代码范围里。
