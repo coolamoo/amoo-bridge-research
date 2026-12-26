@@ -101,3 +101,9 @@ ping（恢复后） → ok:true, paused:false
   - 写一条 `ping` 的 cmd → `wakes` 从 0 → 2 → 4（每来一个 cmd 两次，**FileObserver 在 /sdcard 上确实会触发**）
   - 空闲 ~50 s → `ticks` 10 → 40（≈1.5 s 一次，兜底轮询还在跑）
 - 结论：observer 可用 → 下一步可以把兜底轮询从 1.5 s 拉长（省电，仍由 observer 秒醒）
+
+### 7.5 4.28（vc40）—— 兜底轮询退避 + `op=status`
+
+- 兜底轮询：没活时从 1.5 s 起**翻倍**，封顶 10 s；一旦有活就回到 1.5 s（FileObserver 仍会秒醒）
+- 新增 `op=status`：一次返回 `{version, paused, wakes, ticks, updatedAt, expiresAt, queue}`，云端一条命令看桥状态
+- 真机验证：4.28 装好后空闲 30 s，`ticks` 3 → 8（≈5 次，符合 1.5/3/6/10/10 的退避）；`wakes` 随每条命令 +2；`status` 返回字段齐全、`queue:0`
