@@ -44,7 +44,7 @@
 | 又是一次重复任务（日报 / 出片 / 备份巡检）开工 | `playbooks/` 目录 | 先读对应复现卡：前置检查 → 步骤 → 历史坑 → 验收；收工更新「最近一次」 |
 | 想抄手机端保活 / 断线重连 / 通知弹窗的做法 | `docs/17-stepx-companion.md` | 无线已验证通道 TTL 4 s；重连退避 2→60 s 最多 6 次；连续 2 次空快照才判断开；已写出的请求不重放；本地 socket `stepx_push_v1` + revision 增量；第二层已开跑（12-24，自家 App 实测，见 §7.1） |
 | 要做同账号设备互联（手机↔电脑/后端，配对 + 远程调用） | `docs/18-cindy-device-link.md` | 加入码 10 min → 主人审批 → 4 位配对码 → 一次性凭证；中继改写 `src`；白名单默认拒绝 + 撤销代次；最小实现 27 条断言 |
-| 节点掉线了 / 想查保活重连该怎么改 | `docs/19-bridge-keepalive.md` | 云端 gateway 好、设备会话断；设备端要「连续 2 次空快照才判死 + 2→60 s 退避 + 前台服务保活」；节点不在线别写 in/ 队列 |
+| 节点掉线了 / 想查保活重连该怎么改 | `docs/19-bridge-keepalive.md` | 云端 gateway 好、设备会话断；设备端要「连续 2 次空快照才判死 + 2→60 s 退避 + 前台服务保活」；节点不在线别写 in/ 队列。桥 4.25/4.26 已落地：心跳 `bridge.json`(expiresAt) / 原子写 / 暂停+`resume` 例外 / `.doing` 不重放（见 §7） |
 
 ---
 
@@ -218,6 +218,7 @@ Xray 配置   /root/xrayrun/config.json   socks 入站 127.0.0.1:10808
 | 12-21 | 调研「像人」的自动化：UHID 触摸 / mumdad 随机化 / 曲线滑轨 / ActReal 的 touch+IMU；记下桥可做的最小改动。见 `docs/16` |
 | 12-24 | 读完 StepX Companion 0.2.189 的保活 / 重连 / 通知 / 界面回复源码（Java + Rust）；读完 Cindy device-link 中继源码并做了最小实现 `cindy-link-mini`（27 条断言通过）。见 `docs/17`、`docs/18` |
 | 12-24 | 16:00 前后 STEPX Neo 节点掉线，16:30–16:47 测得 `nodes list` 0 个，云端 router 正常；12-26 02:04 恢复。复盘与保活调整清单见 `docs/19` |
+| 12-26 | 桥按 docs/17 第 8 条改了 4.25/4.26（vc37/38）：心跳到期时间、out 原子写、暂停（暂停时只放行 ping/resume）、`.doing` 半截命令回 UNCONFIRMED 不重放；真机逐条验过。见 `docs/19` §7 |
 
 
 ---
