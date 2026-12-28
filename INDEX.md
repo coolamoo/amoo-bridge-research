@@ -24,6 +24,7 @@
 | OCR 全是乱码 | `docs/03-pitfalls.md` 第 3 条 | H5 / 游戏画布 OCR 无效，改走截图 + 视觉模型 |
 | 截图怎么拿回来 | `docs/04-screenshot-channel.md`；实操细节见 `docs/06-shot-back-to-cloud.md` | 桥 `shot` → ntfy 上传 → 云侧 `curl -C -` 续传；字节数≠回执 size 或尾部非 `ff d9` 就是没下完 |
 | 高德答题怎么做 | `docs/02-amap-daily-tasks.md` | 我的 → 上滑×2 → 更多任务 → 去完成 → 点正向选项 → 退回任务中心看天数 |
+| 赛车游戏 / road-racer 的昼夜、天气、景色 | `docs/20-racer-theme.md` | 按里程每 700m 自动切换 黄昏→夜路(雨)→雪地(雪)；仓库历史从没有过昼夜天气，是新建的 |
 | 高德大富翁怎么进 | `docs/02-amap-daily-tasks.md` | 首页搜索框 (600,1263) 输「地图大富翁」→ 搜索 (880,384) |
 | 底部按钮被裁掉了 | `docs/03-pitfalls.md` 第 5 条 | 小窗会裁底部导航，先切全屏 |
 | 该不该相信 `by=text` | `docs/03-pitfalls.md` 第 2、7 条 | 同名按钮多、可能匹配到聊天记录，能用坐标就用坐标 |
