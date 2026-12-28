@@ -83,3 +83,12 @@ applyScene() 替代 applyTheme()，2.5s 插值；夜晚加星空（canvas 撒 15
 - 背推感：全局 boostAmt → 相机 z +1.15、抖动、lookZ -7、FOV +11°。
 - 速度线：全屏 #fx canvas（pointer-events:none），26 条中心放射线随 boostAmt 出现。
 - 实测（CDP 双指）：油门 124 km/h → 氮气 147→209→258，能量 58%→31%，fx 像素 0→1452→1912。
+
+## 补 6：星空 3D 星场 + 地貌轴（2026-12-29）
+
+- 星空原来烘在 equirect 背景贴图里，车怎么开都不动 → 改 420 颗 THREE.Points 半球星（R=380），
+  update 里 rotation.y = heading*1.6、position.x = state.x*0.6；透明度走 themeValues.stars（night 1 / dawn .25）。
+  参考：three.js Sky.js(Preetham) / nightdrive / astrophotographer（Points + 视差旋转）。
+- 第三条轴 BIOMES = forest/desert/grass/mountain，biomeSpan=1000m；buildLook(tod,weather,biome) 在天气前调色；
+  desert 藏树藏草、grass treeEvery=3、山区岩灰。4 地貌 × 8 时段天气 = 32 组合，8km 一轮。
+- 验证：临时把跨度改成 30/60 跑 → 森林→沙漠→草原→山区 顺序循环，无报错；夜场星场随打方向旋转。
