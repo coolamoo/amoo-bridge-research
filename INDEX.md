@@ -38,6 +38,8 @@
 | 文件管理器/桌面里 tap 点了没反应 | `docs/14-bridge-v2-contract.md` 第 10 节 | `dump` 的 y 与真实触控点差约 299px（本机文件管理器实测）；一律用 `do` 让桥自己定位 |
 | 坐标要不要写死 / 换了设备点不中 | `docs/14-bridge-v2-contract.md` | v2 起全链路用归一化 0..1000：`nx/ny`，返回带 `ncenter`；1200×2670 上往返零误差（969,1978→808,741→969,1978） |
 | 点下去了但打错地方 / 页面已跳转还在点 | `docs/14-bridge-v2-contract.md` 第 3 节 | 动作带 `obs`，页面 hash 变了或超 60s 就返回 `STALE_OBSERVATION` 且**不点** |
+| 点不中 / tap 返回 ok 但界面没动 | `docs/23-foreground-guard.md` | 先 `status` 看前台——App 被切到桌面时每次 tap 都"成功"；`ensure_app` 每次动作前都调，`dump_stable` 前后都确认 |
+| 装 APK 认错版本 / 提示「不支持版本降级」 | `docs/23-foreground-guard.md` 第三节 | `op=find` 的 OCR 会把同名不同版本认错（0.14.0 报成 0.13.3，置信度 0.82）；用 dump 文本 + y 认行（列表时间升序，新的 y 小），装前看安装器上的「版本：」 |
 | 只有执行器一半能用，想先验「看+决策」 | `docs/14-bridge-v2-contract.md` 第 5 节 | `guide` 模式：同一份 plan 逐条推给人做，不替你点 |
 | 手工做过一遍的流程想存下来重跑 | `docs/14-bridge-v2-contract.md` 第 6 节 | `record` 录制 → `intent` 回放，坐标存归一化，回放时自愈 |
 | 要在手机上点东西，但怕点到付款 | `docs/05-jarvis-mode-vs-our-bridge.md` | 走 `vgo.py act`，执行前自动扫付款词，命中即停并 handoff |
@@ -233,3 +235,7 @@ Xray 配置   /root/xrayrun/config.json   socks 入站 127.0.0.1:10808
 - 新结论先写进对应 `docs/`，再回来更新本索引的**速查卡**和**时间线**；
 - 索引只放「会被反复查的东西」，一次性细节留在文档里；
 - 坐标变了（换设备、App 改版）优先改速查卡，因为那是最先被翻的地方。
+| 12-23 | 桥 4.19/4.20 加 `op=vision`（截屏→qwen3.8-omni-flash→归一化坐标）；4.19 因清单缺 INTERNET 权限 500 报错，4.20 补洞后实测 4.5s 返回 px、tap 成功进入设置搜索页。见 `docs/21` |
+| 12-23 | 4.21 (vc33)：vision 接进 `locate` 第三级兜底（`vision:true` 才开），`find`/`do` 实测 mode=vision + verify changed 通过。见 `docs/21` |
+| 12-23 | 4.22 (vc34) 给 vision 加两段 refine + 计时；测出来 refineHalf=300 会把目标裁断（px 324 偏 276px），4.23 (vc35) 改默认 `refine:false`、`refineHalf=600`。vision 首段本来就准（[600,761] vs OCR 真值 [664,758]）。见 `docs/21` |
+| 12-23 | 收尾 4.24 (vc36)：`op=help`、chain 变量 `$0.hit.center.0`、find/do `text` 别名（实测通过）；这一轮 4.10→4.24 的数据与坑汇总到 `docs/22` |

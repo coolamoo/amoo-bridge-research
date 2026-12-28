@@ -32,6 +32,7 @@
 | `docs/17-stepx-companion.md` | StepX Companion 源码结论：手机端保活、断线重连、通知同步与界面回复 |
 | `docs/18-cindy-device-link.md` | Cindy 的 device-link：同账号设备互联、配对授权、自建中转与撤销白名单 |
 | `docs/19-bridge-keepalive.md` | 12-24 节点掉线复盘、保活/重连调整清单与给 STEPX 的反馈稿；§7 是桥 4.25/4.26 的落地与真机验证 |
+| `docs/17-github-fallbacks.md` / `docs/18-shot-channel-v2.md` | 备选件调研（grounding / 截图通道）与 A/B 两套截图通道落地记录 |
 | `playbooks/` | **复现卡**：重复任务的开工前速查（B站期号 / VCP 日报 / 备份巡检），含前置检查、步骤、历史坑、验收 |
 | `scripts/send-cmd.sh` | 往队列写命令并等结果的封装 |
 | `scripts/relay-shot.sh` | 设备侧后台上传最新截图的脚本 |

@@ -19,7 +19,8 @@
   请求头：`Authorization: token <classic token>`、`Accept: application/octet-stream`
 - 上传后 GitHub 会在 asset 上回 `digest: sha256:...`，与本地 `sha256sum` 对比即可
 
-**已验证**：4.9 (vc21) 归档为 tag `v4.9-vc21`，手机下载后 sha256 完全一致。
+**已验证**：4.9 (vc21) 归档为 tag `v4.9-vc21`；4.10 (vc22) 归档为 tag `v4.10-vc22`（sha256 d4f1eb51…dc833）。
+注意：2026-12-23 起云侧 `/root/.git-credentials` 已换成 classic token（可访问 dist 仓库，`git ls-remote` 已验）；旧的 .bak 已删。
 
 ### 2. 云侧本地 HTTP 服务
 
