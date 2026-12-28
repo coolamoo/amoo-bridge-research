@@ -47,3 +47,12 @@
 氮气喷流（白噪 highpass 1100）、碰撞（低通噪 + 120→42Hz 正弦）。点「上路」才建 AudioContext；
 右上「声音 开/关」按钮存 localStorage `roadrace.sound`。
 实测 hook createGain：跑起来 engine 0.072、氮气 0.096、刹车 0.108；无报错。
+
+## 补 2：HUD 重叠 / 掠过车音效 / 雨声风声 / 车头灯（同日）
+
+- **HUD 重叠**：`#envInfo`/`#btnMute` 原来是 fixed 定位压住 DIST 卡 → 改成 `.hud{flex-wrap:wrap}` 的第二行 `.hudline`。
+- **掠过车「嗖」**：traffic 车 `lastZ` 变号（相对 z 从负到正）触发 `passWhoosh(dx)`：白噪 bandpass 1600→320Hz 扫频 0.45s，音量 0.24/(1+|dx|*0.85)。
+- **雨声**：白噪 highpass 1100，rain 时 gain 0.055；**风声**：白噪 lowpass 400 + 0.16Hz LFO，常态 0.016、雪地 0.05。
+- **车头灯（记录）**：`buildCar(paint,isPlayer)` 里有 SpotLight，但只有 isPlayer=true 分支有，而该分支只在 GLB 加载失败时兜底 → 正常 GLB 车模没灯。
+  新建 `headGroup`（SpotLight + target + 两个发光灯罩球）跟车；主题加 `beamI`（黄昏 0.6 / 夜路 2.8 / 雪地 1.4）并参与插值。
+  实测夜路 beam 开/关灰度差最大 204（光斑可见）；雨声 0.041、风声 0.016、一趟 700m whoosh 触发 5 次；无报错。
