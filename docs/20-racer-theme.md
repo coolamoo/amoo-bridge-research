@@ -39,3 +39,11 @@
 
 按住油门一路开：0 m 黄昏 → **705 m 夜路·雨** → **1412 m 雪地·雪**，console 无报错；
 截图平均亮度 156 / 106 / 142（夜路截图取在过渡中）。
+
+## 补：声音（同日）
+
+用户问「是不是没了音响」→ 仓库 9 次提交里 `AudioContext` 0 匹配，从来没做过（next-steps 两条也没勾）。
+补了 Web Audio 纯代码合成：引擎（sawtooth+square→lowpass，f=46+r*150）、刹车胎噪（白噪 bandpass 1700）、
+氮气喷流（白噪 highpass 1100）、碰撞（低通噪 + 120→42Hz 正弦）。点「上路」才建 AudioContext；
+右上「声音 开/关」按钮存 localStorage `roadrace.sound`。
+实测 hook createGain：跑起来 engine 0.072、氮气 0.096、刹车 0.108；无报错。
