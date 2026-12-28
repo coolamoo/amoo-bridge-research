@@ -92,3 +92,10 @@ applyScene() 替代 applyTheme()，2.5s 插值；夜晚加星空（canvas 撒 15
 - 第三条轴 BIOMES = forest/desert/grass/mountain，biomeSpan=1000m；buildLook(tod,weather,biome) 在天气前调色；
   desert 藏树藏草、grass treeEvery=3、山区岩灰。4 地貌 × 8 时段天气 = 32 组合，8km 一轮。
 - 验证：临时把跨度改成 30/60 跑 → 森林→沙漠→草原→山区 顺序循环，无报错；夜场星场随打方向旋转。
+
+## 补 7：真机（桥/vscreen）测试 + 双指/氮气减速/地貌植被（2026-12-29）
+
+- 真机副屏打开页面（com.android.browser，1200x2670），tap 上路 → press 油门 4s 120km/h → tap 氮气 150km/h → 地貌切到「沙漠 · 黎明 · 晴」。
+- 双指失效根因：按钮 `touch-action:manipulation` 允许 pinch-zoom，第二指按下触发 pointercancel 清掉 gas → 改 `.pad, .pad button{touch-action:none}` + body。
+- 氮气结束硬 clamp → 改缓降（300→284 用 2s 落回）。
+- 植被按要求：森林 42 棵树+草；沙漠无树无草只石；草原无树只草（110 丛）；山区无树无草只山石。
