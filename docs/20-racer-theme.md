@@ -56,3 +56,15 @@
 - **车头灯（记录）**：`buildCar(paint,isPlayer)` 里有 SpotLight，但只有 isPlayer=true 分支有，而该分支只在 GLB 加载失败时兜底 → 正常 GLB 车模没灯。
   新建 `headGroup`（SpotLight + target + 两个发光灯罩球）跟车；主题加 `beamI`（黄昏 0.6 / 夜路 2.8 / 雪地 1.4）并参与插值。
   实测夜路 beam 开/关灰度差最大 204（光斑可见）；雨声 0.041、风声 0.016、一趟 700m whoosh 触发 5 次；无报错。
+
+## 补 3：时段 × 天气 两维拆分 + 参考开源（2026-12-29）
+
+用户：「下雨天不一定是夜晚，可以昼夜交替加天气变成多种场景变化，风景可以根据开源项目来设计」。
+
+参考：`LakshmanChelliah/EndlessChase`（time of day × weather 矩阵）、`@overworld-engine/environment`（timeOfDay 阶段+天气轮换）、
+`StarKnightt/nightdrive`（昼夜 keyframe 表 + 随机星点）、`thepc101/CLoSE-LLM-Cars`（地域驱动天气）。
+
+改动：THEMES(3平级主题) → TODS(dawn/day/dusk/night 四时段) + buildLook(tod,weather) 天气滤镜(rain 灰化/snow 挂白)
++ SCHEDULE 8 组每条 500m：黄昏·晴 / 夜晚·雨 / 黎明·晴 / 白天·晴 / 白天·雨 / 黄昏·雨 / 夜晚·晴 / 白天·雪。
+applyScene() 替代 applyTheme()，2.5s 插值；夜晚加星空（canvas 撒 150 点）。
+验证：0m 黄昏·晴 → 507m 夜晚·雨 → 1006m 黎明·晴 → 1505m 白天·晴，无报错。
