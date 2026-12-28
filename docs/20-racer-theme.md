@@ -75,3 +75,11 @@ applyScene() 替代 applyTheme()，2.5s 插值；夜晚加星空（canvas 撒 15
 - 路边石头（Dodecahedron 22 个）+ 草丛（Cone 70 个）：复用 matHill/matLeaf 材质，随主题变色，按 z 回收
 - 雨天湿路：look.wet → matRoad roughness 0.88→0.55、metalness 0.02→0.24（参与 2.5s 插值）
 - draw call 24.4 → 29.7/帧（+3 场景 + 2 车头灯罩），instances 232.6/帧，无报错
+
+## 补 5：氮气手感（2026-12-29）
+
+- 多指 bug：hold() 原来 pointerleave 也 off() → 第二指按氮气把 gas 清掉。改按 pointerId 记账 + setPointerCapture，不再用 pointerleave。
+- 加速：nitroT 2.2s、vTop vMax*1.42、有油门 accel×2.1、氮气不踩油门也推、startNitro 立即 +4.5 m/s 起爆。
+- 背推感：全局 boostAmt → 相机 z +1.15、抖动、lookZ -7、FOV +11°。
+- 速度线：全屏 #fx canvas（pointer-events:none），26 条中心放射线随 boostAmt 出现。
+- 实测（CDP 双指）：油门 124 km/h → 氮气 147→209→258，能量 58%→31%，fx 像素 0→1452→1912。
