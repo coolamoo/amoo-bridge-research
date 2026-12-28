@@ -68,3 +68,10 @@
 + SCHEDULE 8 组每条 500m：黄昏·晴 / 夜晚·雨 / 黎明·晴 / 白天·晴 / 白天·雨 / 黄昏·雨 / 夜晚·晴 / 白天·雪。
 applyScene() 替代 applyTheme()，2.5s 插值；夜晚加星空（canvas 撒 150 点）。
 验证：0m 黄昏·晴 → 507m 夜晚·雨 → 1006m 黎明·晴 → 1505m 白天·晴，无报错。
+
+## 补 4：风景细节（同日）
+
+- 远山第二层（14 座，更大更远，颜色=hill 与 fog 各混 50%）→ 远近层次
+- 路边石头（Dodecahedron 22 个）+ 草丛（Cone 70 个）：复用 matHill/matLeaf 材质，随主题变色，按 z 回收
+- 雨天湿路：look.wet → matRoad roughness 0.88→0.55、metalness 0.02→0.24（参与 2.5s 插值）
+- draw call 24.4 → 29.7/帧（+3 场景 + 2 车头灯罩），instances 232.6/帧，无报错
