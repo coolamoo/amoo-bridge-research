@@ -117,3 +117,9 @@ applyScene() 替代 applyTheme()，2.5s 插值；夜晚加星空（canvas 撒 15
 - 握手多一条 `{t:'hi', car:carIdx}` 同步车模；`s` 报文加 x 横向坐标；
   `odz = state.dist - mp.oppDist` 映射成世界 z，−180~2.5 米内可见；HUD 显示领先/落后米数。
 - 参考 car-tag / CAR-GO-Multiplayer / neon-circuit(ghost cars)。
+
+
+## 补 10：对手车残影 → 快照插值（2026-12-30）
+- 10Hz 报文直接渲染导致每 0.1s 跳 7.8m（78m/s）→「残影」。
+- `oppBuf` 存 {t,d,x}，`sampleOpp()` 取 now-0.12s 线性插值；16ms 步进恒定 1.25m。
+- 参考 car-tag 100ms 插值 / CAR-GO-Multiplayer / benryandev 150ms interpolation。
