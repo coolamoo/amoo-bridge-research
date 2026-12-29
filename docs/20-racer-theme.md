@@ -138,3 +138,8 @@ applyScene() 替代 applyTheme()，2.5s 插值；夜晚加星空（canvas 撒 15
 
 ## 补 13：对手车没影子（2026-12-30）
 - loadOpponentCar 漏 castShadow/receiveShadow → 补上；两边 oppCar 5 mesh 全 castShadow=true。
+
+
+## 补 14：氮气改「左右左右漂移攒」（2026-12-30）
+- 去掉自动回充；sdir 反向 && <0.9s && v>18 → nitro+=0.06；driftCharge → 条子 .charging 发光+胎噪。
+- 实测：油门16s→0%；左右摆8遍→54%；只按左1.5s→不涨。
