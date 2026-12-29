@@ -123,3 +123,9 @@ applyScene() 替代 applyTheme()，2.5s 插值；夜晚加星空（canvas 撒 15
 - 10Hz 报文直接渲染导致每 0.1s 跳 7.8m（78m/s）→「残影」。
 - `oppBuf` 存 {t,d,x}，`sampleOpp()` 取 now-0.12s 线性插值；16ms 步进恒定 1.25m。
 - 参考 car-tag 100ms 插值 / CAR-GO-Multiplayer / benryandev 150ms interpolation。
+
+
+## 补 11：无 WebRTC 浏览器 → 联机方案改 MQTT 中继（2026-12-30）
+- 手机自带浏览器 com.android.browser 没有 RTCPeerConnection → PeerJS 报 browser-incompatible。
+- 改 mqtt@5.10.1 + wss://broker.emqx.io:8084/mqtt，topic amoo-racer/<CODE>；payload {c,m} 忽略自己；
+  700ms ping 握手到收到对方→hi→倒计时；connected 后收 ping 回 hi。
