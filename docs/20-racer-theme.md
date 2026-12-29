@@ -134,3 +134,7 @@ applyScene() 替代 applyTheme()，2.5s 插值；夜晚加星空（canvas 撒 15
 ## 补 12：选车后自己车还是默认肌肉蓝（2026-12-30）
 - 根因1：init 里 buildWorld 先按 carIdx=0 加载，之后才读 localStorage → 刷新回默认；根因2：loadPlayerCar 无令牌，旧请求晚回覆盖。
 - 修：先读 carIdx 再建世界；playerCarToken 丢弃过期回调。
+
+
+## 补 13：对手车没影子（2026-12-30）
+- loadOpponentCar 漏 castShadow/receiveShadow → 补上；两边 oppCar 5 mesh 全 castShadow=true。
