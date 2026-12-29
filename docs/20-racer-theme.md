@@ -111,3 +111,9 @@ applyScene() 替代 applyTheme()，2.5s 插值；夜晚加星空（canvas 撒 15
   轮子按名字含 wheel_fl 大小写不敏感找（agata 无轮子节点→空数组）；hypercar 是 Draco → setDRACOLoader。
 - 验证：本地双页面 A 建 TEST77 / B 加入 → 倒计时 → 双方 mpInfo 互刷里程；选车 hypercar/fire_red/agata 均 load。
 - 坑：fine-grained token 掉权限后需换回 classic ghp_（在 tmp/devinst.json 里），git push 才能通。
+
+
+## 补 9：联机显示对手的车（2026-12-29）
+- 握手多一条 `{t:'hi', car:carIdx}` 同步车模；`s` 报文加 x 横向坐标；
+  `odz = state.dist - mp.oppDist` 映射成世界 z，−180~2.5 米内可见；HUD 显示领先/落后米数。
+- 参考 car-tag / CAR-GO-Multiplayer / neon-circuit(ghost cars)。
