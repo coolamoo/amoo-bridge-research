@@ -99,3 +99,15 @@ applyScene() 替代 applyTheme()，2.5s 插值；夜晚加星空（canvas 撒 15
 - 双指失效根因：按钮 `touch-action:manipulation` 允许 pinch-zoom，第二指按下触发 pointercancel 清掉 gas → 改 `.pad, .pad button{touch-action:none}` + body。
 - 氮气结束硬 clamp → 改缓降（300→284 用 2s 落回）。
 - 植被按要求：森林 42 棵树+草；沙漠无树无草只石；草原无树只草（110 丛）；山区无树无草只山石。
+
+## 补 8：双人口令联机 + 选车下拉（2026-12-29）
+
+- 参考开源：mohali11/coil（单文件+4位口令 PeerJS）、arifulislamat/p2p-maze-shooter（host 权威）、
+  dduerinckx/sleep-token-3d-chess（口令=peer id 前缀）、birdseye-arena（码冲突重试）。
+- PeerJS 1.5.4 CDN 全局 Peer；host id `amoo-racer-<CODE>`，guest peer.connect 同 id；零服务器。
+- 协议 3 条：s{每100ms 里程}、fin{d,r}（win/lose/timeout/crash）；倒计时 3-2-1-GO 双方各自本地。
+- 终点 8000m（500m×8组=4000m 一轮 ×2），限时 150s；撞车发 r:'crash'，对方继续跑。
+- 选车：CARS 7 项（默认肌肉蓝 CDN + assets/cars 5 个 + hypercar）；按 size.z 归一化到 4.4m、居中贴地；
+  轮子按名字含 wheel_fl 大小写不敏感找（agata 无轮子节点→空数组）；hypercar 是 Draco → setDRACOLoader。
+- 验证：本地双页面 A 建 TEST77 / B 加入 → 倒计时 → 双方 mpInfo 互刷里程；选车 hypercar/fire_red/agata 均 load。
+- 坑：fine-grained token 掉权限后需换回 classic ghp_（在 tmp/devinst.json 里），git push 才能通。
