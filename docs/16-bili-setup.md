@@ -212,3 +212,24 @@ curl -sS -F "file=@/root/biliup/qrcode.png" https://picui.cn/api/v1/upload   # �
 | 上传报 401 / -101 | cookie 失效 | 重新 `login_qr.py` 让用户扫码一次 |
 | `no active task`（文生图） | 出图工具要求有活动任务 | 先 `task(phase="start")` 再出图 |
 | 上下文里 token 撑爆 | 把 10 万字 NTGY.md 整篇读了 | 只读 `NTGY-RUN.md`，排期表 `sed` 取表尾 20 行 |
+
+---
+
+## 8. 成片 ASR 自检（TinyASR，2026-12-31 加）
+
+出片后自动跑一遍语音识别，和 `audio/lines.txt` 比字错率，抓「配音漏句 / 字幕错字」。
+`daily.sh` 在 `finalize_ep.py` 之后调用 `python3 /root/bili-studio/asr_check.py epNNN`，
+结果写 `epNNN/out/asr_check.txt`（含差异列表和转写全文），CER > 12% 只 WARN 不阻断。
+
+依赖（都装在用户态，不用 root）：
+- Rust：`RUSTUP_DIST_SERVER=https://rsproxy.cn` 装 rustup；crates 镜像写 `~/.cargo/config.toml`
+  （`[source.crates-io] replace-with = 'rsproxy-sparse'`）。
+- crate：`cargo add tinyasr`（166KB，零依赖），`/root/tiny-cli` 里几十行 main.rs 直接
+  `Models::load(Files{asr,vad})` + `Transcription::new(&m,&audio,&["zh"],4)` 迭代 `Vec<Word>`。
+- 模型：hf-mirror 下 `models/zh.tzf.gz`(37MB)、`silero_vad.onnx.gz`、`tinypar.tpar.gz` 到
+  `/root/tinyasr-models`，`gunzip -k` 解压。**注意 hf-mirror 会 302 到 cas-bridge，curl 必须加 -L**。
+- 繁简：`pip3 install --user zhconv`，转写完先 `zhconv.convert(s,'zh-cn')` 再比。
+
+实测（ep018，68.3s 成片音轨，3 线程）：转写 4.7 秒（约 14× 实时），CER 7.6%；
+错法以同音字为主（浇→交、往→网、渠→取），道德经术语会错（「知止不殆」→「直指不带」）。
+内存 100 多 MB，纯 CPU。
