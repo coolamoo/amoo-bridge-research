@@ -65,3 +65,20 @@ curl -s https://app.vllm-sr.ai/v1/chat/completions \
 - 定位：**主力模型挂了才兜底的备用**（写标题 / 写旁白 / 翻译这类低敏感草稿）。
   接法：主力失败 → 改调 `vllm-sr/auto` 重试一次 → 仍失败就回落离线模板，不要因为备用挂掉卡住整条流水线。
 - 数据可用于训练的条款意味着：**用完不回头引用**，也别把成稿定稿只留在这一条链路上。
+
+---
+
+## 六、保活巡检（2027-01-01 加）
+
+- 脚本：`/root/abr/scripts/systemduo_keepalive.py`
+- 触发：**系统 crontab**（不是 cron 工具——那边 10 个活跃任务已满），`7 9,21 * * *` 每天 09:07 / 21:07 各跑一次。
+  注意：这台机的 cron 守护进程原先没在跑，`service cron start` 起过；若以后发现日志不更新，先 `pgrep -a cron` 看它还在不在。
+- 做什么：读 `.keys/system-duo.env` → `POST /v1/chat/completions` 发一条 `hello`（max_tokens 5）探活 → 成功就只写日志、不打扰；
+  失败自动重试 2 次 → 仍失败则走「challenge + sha256 POW」自动换一把新 key 写回 `.keys/system-duo.env`（保持 600），换完再验证。
+- 只有两种时候会通过 `/root/bili-studio/ntfy/say.sh` 往联动板发一句：
+  1) 旧 key 失效但**自动换新成功**（提示备用通道已恢复）；
+  2) 自动换 key 也失败（提示备用通道不可用）。
+  同一故障 24 小时内只提醒一次（状态在 `.keys/keepalive.state`）。
+- 日志：`/root/bili-studio/.keys/keepalive.log`（一行一次，只有时间 + model + 耗时，不写 key）；
+  cron 的 stdout 在 `/root/bili-studio/.keys/keepalive.cron.log`。
+- 手动跑：`python3 /root/abr/scripts/systemduo_keepalive.py`（加 `--force-notify` 会立刻往联动板发一句状态）。
