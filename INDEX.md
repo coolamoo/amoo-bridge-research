@@ -48,6 +48,7 @@
 | 节点掉线了 / 想查保活重连该怎么改 | `docs/19-bridge-keepalive.md` | 云端 gateway 好、设备会话断；设备端要「连续 2 次空快照才判死 + 2→60 s 退避 + 前台服务保活」；节点不在线别写 in/ 队列。桥 4.25/4.26 已落地：心跳 `bridge.json`(expiresAt) / 原子写 / 暂停+`resume` 例外 / `.doing` 不重放（见 §7） |
 | 命令下发一直超时，不知道是命令错还是通道坏 | `playbooks/05-daily-bean-amap.md` §1.5 | 发 `echo hi`：通=参数问题，不通=通道整体故障；间隔 20/30/45 秒试 4–5 次即止 |
 | 高德答题到底今天答没答 | `playbooks/05-daily-bean-amap.md` §1.5 | 进度绝对值会被滚动窗口带偏（见过 56→55），必须「先记 x、答一张、回来看 x+1」 |
+| 主力模型挂了 / 想要个免费备用模型接口 | `docs/24-system-duo-free-api.md` | System Duo（app.vllm-sr.ai）免账号可建 Key，OpenAI 兼容；Key 存在 `/root/bili-studio/.keys/system-duo.env`；只授权 mobius-1/flash、40rpm、并发 2；**条款禁商用且会记录内容**，只当兜底 |
 
 ---
 
