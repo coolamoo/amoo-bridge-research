@@ -148,3 +148,8 @@ applyScene() 替代 applyTheme()，2.5s 插值；夜晚加星空（canvas 撒 15
 ### 补 14 续：漂移判定修复 + 视觉（2026-12-30）
 - 松手 sdir=0 立即 driftDir=0 导致手机上摆动永远不生效 → 松手不清零、1.5s 后才忘。
 - driftCharge>0.1 车身侧偏 0.30rad + HUD 漂移蓄力 N%；实测 16s油门→0%，左右8组→84%。
+
+
+## 补 15：尾焰/车灯不跟漂移歪头（2027-01-03）
+- carGroup 有 driftYaw ±0.30，flames/headGroup 只跟 heading → 漂移时尾焰不跟车；统一 carYaw 三处共用。
+- 实测氮气中 car/flames/head 偏航都是 -0.418，反向摆动后 0.451 同步。
